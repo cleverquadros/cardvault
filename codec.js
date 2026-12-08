@@ -1,8 +1,10 @@
 // CardVault — formato do link do fichário (igual ao ShareCodec.kt do app).
 // Link: <base>/#v1.<base64url( deflate-raw( JSON ) )>
 // JSON: { v:1, t:<segundos>, fx:<R$ por US$>, fxd:"dd/mm/aaaa", n:<título>,
-//         s:[nomes de coleção], c:[ [jogo, id, índiceColeção, número, qtd, preçoUSD|null, nome, versão, imagem] ] }
+//         s:[nomes de coleção], c:[ [jogo, id, índiceColeção, número, qtd, preçoUSD|null, nome, versão, imagem, idioma?, refPreço?] ] }
 // imagem: "" = montar pelo id; só dígitos = passcode do Yu-Gi-Oh!; senão = URL.
+// v2.5 (opcionais, só no fim): idioma "PT"/"JP"/"KR" ("" ou ausente = inglês); refPreço "EN"/"JP" = o preço é de
+// referência de outra versão (ex.: carta japonesa com preço da inglesa). Links antigos não têm esses campos.
 (function (root) {
   'use strict';
 
@@ -24,6 +26,8 @@
     return new Uint8Array(await res.arrayBuffer());
   }
 
+  const LANGS = { EN: 'EN', PT: 'PT', JP: 'JP', JA: 'JP', KR: 'KR', KO: 'KR' };
+
   function parseJson(text) {
     const o = JSON.parse(text);
     if (o.v !== 1) throw new Error('versão desconhecida');
@@ -38,6 +42,8 @@
       name: a[6] == null ? '' : String(a[6]),
       variant: a[7] || null,
       image: a[8] || null,
+      lang: LANGS[String(a[9] || '').toUpperCase()] || 'EN',
+      priceRef: a[10] ? String(a[10]).toUpperCase() : null,
     }));
     return {
       items,
@@ -60,7 +66,8 @@
     o.c = snap.items.map(i => [
       i.game === 'DIGIMON' ? 'D' : i.game === 'YUGIOH' ? 'Y' : 'P', i.cardId, idx.get(i.setName), i.number, i.quantity,
       i.priceUsd == null ? null : Math.round(i.priceUsd * 100) / 100, i.name, i.variant || '', i.image || '',
-    ]);
+    ].concat((i.lang && i.lang !== 'EN') || i.priceRef ? [i.lang && i.lang !== 'EN' ? i.lang : ''] : [])
+     .concat(i.priceRef ? [i.priceRef] : []));
     return JSON.stringify(o);
   }
 

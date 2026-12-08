@@ -32,6 +32,12 @@ const val BASE_URL = "https://<usuario>.github.io/cardvault/"
 Troque `https://<usuario>.github.io/cardvault/` pelo endereço do passo 6 (com a barra no final) e gere o APK de novo.
 Enquanto o endereço for o de exemplo, a janela "Compartilhar fichário" avisa isso.
 
+## Idioma da carta (v2.5)
+
+Desde a versão 2.5 do app, o link pode levar o idioma de cada carta. A página mostra a etiqueta **JP** (japonês), **KR** (coreano) ou **PT** (português) no canto da carta. Inglês não tem etiqueta.
+Quando o preço vem de outra versão da carta (por exemplo, o preço da versão em inglês para uma carta japonesa), aparece a etiqueta **ref. EN** ou **ref. JP**: é só uma referência, não o valor daquela carta.
+Links gerados por versões antigas continuam abrindo normalmente (as cartas aparecem como inglês).
+
 ## Privacidade
 
 **Quem tiver o link vê a coleção** (cartas, quantidades, preços do dia e cotação). O link não tem senha.
