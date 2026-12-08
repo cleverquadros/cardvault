@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Fichário · CardVault</title>
+<style>
+@font-face{font-family:'Nunito';src:url(data:font/ttf;base64,__NUNITO__) format('truetype');font-weight:200 1000;font-display:swap}
+:root{--bg:#F5F7FA;--tile:#DCEEFB;--accent:#A8D4F5;--ink:#1E2A3A;--sub:#4F5C6D;--line:#E3E8EF;--btnink:#12304D;--chipoff:#E9EEF4;--white:#fff}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 16px 48px}
+header h1{font-size:26px;font-weight:800;margin:6px 0 2px;color:var(--ink)}
+.brand{font-size:12px;font-weight:800;letter-spacing:.8px;color:#2F6FA8;text-transform:uppercase}
+.total{background:var(--tile);border-radius:24px;padding:16px 18px;margin-top:14px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.total .lbl{font-size:12.5px;font-weight:700;letter-spacing:.6px;color:var(--sub);text-transform:uppercase}
+@media (max-width:480px){.total{flex-direction:column;align-items:flex-start;padding:14px 18px}.total .right{text-align:left;display:flex;flex-wrap:wrap;gap:4px 14px;white-space:normal}}
+.total .main{white-space:nowrap;font-size:34px;font-weight:800;color:var(--btnink);margin-top:4px;line-height:1.1}
+.total .sec,.total .main small{display:block;font-size:14px;font-weight:700;color:var(--sub);margin-top:2px}
+.total .rate{white-space:nowrap;font-size:11.5px;color:var(--sub);margin-top:6px}
+.total .right{text-align:right;font-size:12.5px;color:var(--sub);line-height:1.55;white-space:nowrap}
+.total .right b{color:var(--ink)}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 6px}
+.chip{border:0;cursor:pointer;border-radius:999px;padding:9px 16px;font:700 14px 'Nunito',sans-serif;background:var(--chipoff);color:var(--btnink)}
+.chip[aria-pressed="true"]{background:var(--white);box-shadow:0 2px 6px rgba(40,90,140,.18);outline:2px solid var(--accent)}
+.search{flex:1 1 200px;min-width:160px;border:1.5px solid var(--line);border-radius:24px;background:var(--white);padding:10px 16px;font:600 14px 'Nunito',sans-serif;color:var(--ink)}
+.search:focus{outline:2px solid var(--accent);border-color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:12px}
+@media (min-width:600px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:900px){.grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.card{background:var(--tile);border-radius:24px;padding:10px 10px 12px}
+.imgbox{position:relative;aspect-ratio:63/88;border-radius:14px;overflow:hidden;background:#EEF2F6}
+.imgbox img{width:100%;height:100%;object-fit:contain;display:block}
+.noimg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--sub);font-size:12px;font-weight:700;text-align:center;padding:8px}
+.qty{position:absolute;top:7px;right:7px;background:rgba(255,255,255,.92);border-radius:999px;padding:2px 8px;font-size:12px;font-weight:800;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.name{font-size:14px;font-weight:700;margin:9px 4px 1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta{font-size:12px;color:var(--sub);margin:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.price{font-size:14px;font-weight:800;color:var(--btnink);margin:5px 4px 0}
+.price small{display:block;font-size:11.5px;font-weight:600;color:var(--sub)}
+.empty,.msg{background:var(--white);border-radius:24px;padding:28px 20px;margin-top:18px;text-align:center;color:var(--sub);font-weight:600}
+.msg h2{color:var(--btnink);font-size:20px;margin:0 0 8px}
+footer{margin-top:28px;text-align:center;font-size:12px;color:var(--sub);line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">CardVault · fichário compartilhado</div>
+    <h1 id="title">Fichário</h1>
+  </header>
+  <div id="content"><div class="msg">Abrindo o fichário…</div></div>
+  <footer>
+    Preços do snapshot (TCGplayer, em dólar) na data indicada; o valor em real usa a cotação do snapshot.<br>
+    Este link não usa servidor nem conta: os dados do fichário ficam no próprio endereço, depois do #.
+  </footer>
+</div>
+<script>
+__CODEC__
+</script>
+<script>
+(function () {
+  'use strict';
+  const codec = CardVaultCodec;
+  const content = document.getElementById('content');
+  const GAME_LABEL = { POKEMON: 'Pokémon', DIGIMON: 'Digimon', YUGIOH: 'Yu-Gi-Oh!' };
+  const brl = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const rate4 = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+  const int = new Intl.NumberFormat('pt-BR');
+
+  function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function fmtUsd(v) { return v == null ? 'US$ —' : 'US$ ' + brl.format(v); }
+  function toBrl(usd, rate) { return (usd == null || !rate) ? null : Math.round(usd * rate * 100 + 1e-9) / 100; }
+  function fmtBrl(v) { return v == null ? 'R$ —' : 'R$ ' + brl.format(v); }
+  function dateBr(ms) {
+    if (!ms) return '—';
+    return new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'America/Sao_Paulo' }).format(new Date(ms));
+  }
+  function norm(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+
+  function showMessage(title, text) {
+    content.replaceChildren();
+    const m = el('div', 'msg');
+    m.appendChild(el('h2', null, title));
+    m.appendChild(el('div', null, text));
+    content.appendChild(m);
+  }
+
+  function render(snap) {
+    document.getElementById('title').textContent = snap.title ? 'Fichário · ' + snap.title : 'Fichário';
+    document.title = (snap.title ? snap.title + ' · ' : '') + 'Fichário · CardVault';
+    let game = null, query = '';
+    content.replaceChildren();
+
+    const total = el('div', 'total');
+    const left = el('div');
+    const lbl = el('div', 'lbl');
+    const main = el('div', 'main');
+    const sec = el('div', 'sec');
+    left.append(lbl, main, sec);
+    if (snap.fxRate) {
+      const dm = (snap.fxDate || '').split('/').slice(0, 2).join('/');
+      left.appendChild(el('div', 'rate', 'cotação do snapshot: US$ 1 = R$ ' + rate4.format(snap.fxRate) + (dm ? ' em ' + dm : '')));
+    }
+    const right = el('div', 'right');
+    total.append(left, right);
+
+    const controls = el('div', 'controls');
+    const chips = [];
+    const mkChip = (label, g) => {
+      const b = el('button', 'chip', label); b.type = 'button';
+      b.addEventListener('click', () => { game = (game === g) ? null : g; update(); });
+      chips.push([b, g]); controls.appendChild(b);
+    };
+    mkChip('Todos', null);
+    for (const g of ['POKEMON', 'DIGIMON', 'YUGIOH']) if (snap.items.some(i => i.game === g)) mkChip(GAME_LABEL[g], g);
+    const search = el('input', 'search');
+    search.type = 'search'; search.placeholder = 'Buscar carta…'; search.setAttribute('aria-label', 'Buscar carta');
+    search.addEventListener('input', () => { query = norm(search.value); update(); });
+    controls.appendChild(search);
+
+    const grid = el('div', 'grid');
+    content.append(total, controls, grid);
+
+    function priceBlock(p, usd, rate) {
+      const b = toBrl(usd, rate);
+      if (b != null) { p.textContent = fmtBrl(b); p.appendChild(el('small', null, fmtUsd(usd))); }
+      else p.textContent = fmtUsd(usd);
+    }
+
+    function update() {
+      for (const [b, g] of chips) b.setAttribute('aria-pressed', String(game === g));
+      const list = snap.items.filter(i => (game == null || i.game === game) &&
+        (!query || norm(i.name).includes(query) || norm(i.cardId).includes(query) || norm(i.number).includes(query) || norm(i.setName).includes(query)));
+      const value = list.reduce((s, i) => s + (i.priceUsd || 0) * i.quantity, 0);
+      lbl.textContent = 'Valor total' + (game ? ' · ' + GAME_LABEL[game] : '') + (query ? ' · busca' : '');
+      priceBlock(main, value, snap.fxRate);
+      right.replaceChildren();
+      const l1 = el('div'); l1.append(el('b', null, int.format(list.reduce((s, i) => s + i.quantity, 0))), document.createTextNode(' cartas'));
+      const l2 = el('div'); l2.append(el('b', null, int.format(list.length)), document.createTextNode(' diferentes'));
+      const l3 = el('div', null, 'snapshot de ' + dateBr(snap.snapshotAt));
+      right.append(l1, l2, l3);
+
+      grid.replaceChildren();
+      if (!list.length) { const e = el('div', 'empty', 'Nenhuma carta encontrada.'); e.style.gridColumn = '1 / -1'; grid.appendChild(e); return; }
+      for (const i of list) {
+        const c = el('div', 'card');
+        const box = el('div', 'imgbox');
+        const url = codec.imageUrl(i);
+        const noimg = () => { const n = el('div', 'noimg', i.name || 'sem imagem'); box.replaceChildren(n); };
+        if (url) {
+          const img = el('img');
+          img.loading = 'lazy'; img.decoding = 'async'; img.alt = i.name; img.referrerPolicy = 'no-referrer';
+          img.addEventListener('error', noimg);
+          img.src = url; box.appendChild(img);
+        } else noimg();
+        if (i.quantity > 1) box.appendChild(el('div', 'qty', '×' + i.quantity));
+        c.appendChild(box);
+        c.appendChild(el('div', 'name', i.name));
+        c.appendChild(el('div', 'meta', [i.setName, i.number].filter(Boolean).join(' · ')));
+        const p = el('div', 'price'); priceBlock(p, i.priceUsd, snap.fxRate); c.appendChild(p);
+        grid.appendChild(c);
+      }
+    }
+    update();
+  }
+
+  async function start() {
+    const frag = location.hash || '';
+    if (frag.replace(/^#/, '').length === 0) {
+      showMessage('Nenhum fichário neste link', 'Este endereço não traz um fichário. Abra o link completo que foi compartilhado pelo app CardVault (ele termina com #v1…).');
+      return;
+    }
+    try {
+      const snap = await codec.decodeFragment(frag);
+      if (!snap.items.length) { showMessage('Fichário vazio', 'O link abriu, mas não tem nenhuma carta.'); return; }
+      render(snap);
+    } catch (e) {
+      showMessage('Não consegui abrir este fichário', 'O link parece incompleto ou foi cortado no caminho. Peça para enviarem o link de novo, de preferência copiando o link inteiro.');
+    }
+  }
+  window.addEventListener('hashchange', start);
+  start();
+})();
+</script>
+</body>
+</html>
